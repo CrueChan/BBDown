@@ -20,15 +20,10 @@ public static class HTTPUtil
     private static readonly Random random = new Random();
     private static readonly string[] platforms = { "Windows NT 10.0; Win64", "Macintosh; Intel Mac OS X 10_15", "X11; Linux x86_64" };
 
-    private static string RandomVersion(int min, int max)
-    {
-        double version = random.NextDouble() * (max - min) + min;
-        return version.ToString("F3");
-    }
-
     private static string GetRandomUserAgent()
     {
-        string[] browsers = { $"AppleWebKit/537.36 (KHTML, like Gecko) Chrome/{RandomVersion(80, 110)} Safari/537.36", $"Gecko/20100101 Firefox/{RandomVersion(80, 110)}" };
+        int major = random.Next(120, 136);
+        string[] browsers = { $"AppleWebKit/537.36 (KHTML, like Gecko) Chrome/{major}.0.0.0 Safari/537.36", $"Gecko/20100101 Firefox/{major}.0" };
         return $"Mozilla/5.0 ({platforms[random.Next(platforms.Length)]}) {browsers[random.Next(browsers.Length)]}";
     }
 
