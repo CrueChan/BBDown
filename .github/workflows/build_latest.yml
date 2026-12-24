@@ -64,7 +64,7 @@ jobs:
       
       - name: Build x64 in Ubuntu 18.04 container (for glibc 2.27 compatibility)
         run: |
-          # 在 Ubuntu 18.04 容器中执行完整构建流程
+          # Build inside an Ubuntu 18.04 container for glibc 2.27 compatibility
           docker run --rm \
             -v "$PWD:/workspace" \
             -w /workspace \
@@ -72,11 +72,11 @@ jobs:
             bash -c "
               set -e
   
-              # 安装编译和运行依赖
+              # Install build and runtime dependencies
               apt-get update
               DEBIAN_FRONTEND=noninteractive apt-get install -y wget build-essential clang libicu-dev zlib1g libcurl4-openssl-dev libkrb5-dev
   
-              # 下载并安装 .NET SDK
+              # Download and install .NET SDK
               DOTNET_SDK_VERSION='${{ env.DOTNET_SDK_VERSION }}'
               DOTNET_SDK_URL=\"https://builds.dotnet.microsoft.com/dotnet/Sdk/\${DOTNET_SDK_VERSION}/dotnet-sdk-\${DOTNET_SDK_VERSION}-linux-x64.tar.gz\"
               wget -nv \"\$DOTNET_SDK_URL\" -O dotnet-sdk.tar.gz
@@ -84,13 +84,13 @@ jobs:
               tar -xzf dotnet-sdk.tar.gz -C /opt/dotnet
               export PATH=\"/opt/dotnet:\$PATH\"
   
-              # 编译 Native AOT 输出到挂载的 artifact 目录
+              # Publish Native AOT binary to the mounted artifact directory
               dotnet publish BBDown -r linux-x64 -c Release -o /workspace/artifact
             "
       
       - name: Build arm64 in Ubuntu 18.04 container (for glibc 2.27 compatibility)
         run: |
-          # 在 Ubuntu 18.04 容器中执行完整构建流程
+          # Build inside an Ubuntu 18.04 container for glibc 2.27 compatibility
           docker run --rm \
             -v "$PWD:/workspace" \
             -w /workspace \
@@ -98,7 +98,7 @@ jobs:
             bash -c "
               set -e
   
-              # 下载并安装 .NET SDK
+              # Download and install .NET SDK
               DOTNET_SDK_VERSION='${{ env.DOTNET_SDK_VERSION }}'
               DOTNET_SDK_URL=\"https://builds.dotnet.microsoft.com/dotnet/Sdk/\${DOTNET_SDK_VERSION}/dotnet-sdk-\${DOTNET_SDK_VERSION}-linux-x64.tar.gz\"
               wget -nv \"\$DOTNET_SDK_URL\" -O dotnet-sdk.tar.gz
@@ -106,7 +106,7 @@ jobs:
               tar -xzf dotnet-sdk.tar.gz -C /opt/dotnet
               export PATH=\"/opt/dotnet:\$PATH\"
   
-              # 编译 Native AOT 输出到挂载的 artifact 目录
+              # Publish Native AOT binary to the mounted artifact directory
               dotnet publish BBDown -r linux-arm64 -c Release -p:StripSymbols=true -p:CppCompilerAndLinker=clang-9 -p:SysRoot=/crossrootfs/arm64 -o /workspace/artifact-arm64
             "
 

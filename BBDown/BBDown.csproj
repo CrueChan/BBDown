@@ -5,7 +5,7 @@
     <TargetFramework>net9.0</TargetFramework>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <Version>1.6.4</Version>
-    <Description>BBDown是一个免费且便捷高效的哔哩哔哩下载/解析软件.</Description>
+    <Description>A free, convenient, and efficient command-line Bilibili downloader/parser.</Description>
     <PackageProjectUrl>https://github.com/CrueChan/BBDown</PackageProjectUrl>
     <StartupObject></StartupObject>
     <PackAsTool>true</PackAsTool>
