@@ -515,6 +515,11 @@ internal partial class Program
     /// <returns></returns>
     private static async Task DownloadTrackAsync(string url, string destPath, DownloadConfig downloadConfig, bool video)
     {
+        if (downloadConfig.ForceHttp && IsMcdnUrl(url))
+        {
+            LogWarn("检测到MCDN地址, 已保留HTTPS协议以避免400错误");
+            downloadConfig.ForceHttp = false;
+        }
         if (downloadConfig.MultiThread && !url.Contains("-cmcc-"))
         {
             await MultiThreadDownloadFileAsync(url, destPath, downloadConfig);
