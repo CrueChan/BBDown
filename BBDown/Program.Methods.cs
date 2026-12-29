@@ -365,12 +365,12 @@ internal partial class Program
             if (!myOption.AllowPcdn)
             {
                 var pcdnReg = PcdnRegex();
-                if (selectedVideo != null && pcdnReg.IsMatch(selectedVideo.baseUrl))
+                if (selectedVideo != null && pcdnReg.IsMatch(selectedVideo.baseUrl) && !IsMcdnUrl(selectedVideo.baseUrl))
                 {
                     LogWarn($"检测到视频流为PCDN, 尝试强制替换为{BACKUP_HOST}……");
                     selectedVideo.baseUrl = pcdnReg.Replace(selectedVideo.baseUrl, $"://{BACKUP_HOST}/");
                 }
-                if (selectedAudio != null && pcdnReg.IsMatch(selectedAudio.baseUrl))
+                if (selectedAudio != null && pcdnReg.IsMatch(selectedAudio.baseUrl) && !IsMcdnUrl(selectedAudio.baseUrl))
                 {
                     LogWarn($"检测到音频流为PCDN, 尝试强制替换为{BACKUP_HOST}……");
                     selectedAudio.baseUrl = pcdnReg.Replace(selectedAudio.baseUrl, $"://{BACKUP_HOST}/");
@@ -393,13 +393,27 @@ internal partial class Program
         {
             if (selectedVideo != null)
             {
-                LogWarn($"尝试将视频流强制替换为{myOption.UposHost}……");
-                selectedVideo.baseUrl = UposRegex().Replace(selectedVideo.baseUrl, $"://{myOption.UposHost}/");
+                if (IsMcdnUrl(selectedVideo.baseUrl))
+                {
+                    LogWarn("检测到视频流为MCDN地址, 跳过强制替换upos-host以避免403……");
+                }
+                else
+                {
+                    LogWarn($"尝试将视频流强制替换为{myOption.UposHost}……");
+                    selectedVideo.baseUrl = UposRegex().Replace(selectedVideo.baseUrl, $"://{myOption.UposHost}/");
+                }
             }
             if (selectedAudio != null)
             {
-                LogWarn($"尝试将音频流强制替换为{myOption.UposHost}……");
-                selectedAudio.baseUrl = UposRegex().Replace(selectedAudio.baseUrl, $"://{myOption.UposHost}/");
+                if (IsMcdnUrl(selectedAudio.baseUrl))
+                {
+                    LogWarn("检测到音频流为MCDN地址, 跳过强制替换upos-host以避免403……");
+                }
+                else
+                {
+                    LogWarn($"尝试将音频流强制替换为{myOption.UposHost}……");
+                    selectedAudio.baseUrl = UposRegex().Replace(selectedAudio.baseUrl, $"://{myOption.UposHost}/");
+                }
             }
         }
     }
@@ -519,6 +533,8 @@ internal partial class Program
             await DownloadFileAsync(url, destPath, downloadConfig);
         }
     }
+
+    private static bool IsMcdnUrl(string url) => url.Contains("/v1/resource/") || url.Contains("os=mcdn");
 
     [GeneratedRegex("://.*:\\d+/")]
     private static partial Regex PcdnRegex();
